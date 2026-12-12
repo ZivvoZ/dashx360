@@ -1,6 +1,3 @@
-// Copyright (c) 2026 Yomorei 
-// ^ Merely for looks tbh
-
 // This file is responsible for performing two API requests, pagination, metadata parsing, validation and cancellation. Nothing more, nothing less :)) \\
 using System;
 using System.Collections.Generic;
