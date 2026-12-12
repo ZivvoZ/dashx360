@@ -5,13 +5,13 @@ namespace XboxMetroLauncher.Models;
 
 public sealed class AppSettings : ObservableObject
 {
-private bool _youtubeClassicMode;
+	private bool _youtubeClassicMode;
 
-public bool YouTubeClassicMode
-{
-	get => _youtubeClassicMode;
-	set => SetProperty(ref _youtubeClassicMode, value, nameof(YouTubeClassicMode));
-}
+	public bool YouTubeClassicMode
+	{
+		get => _youtubeClassicMode;
+		set => SetProperty(ref _youtubeClassicMode, value, nameof(YouTubeClassicMode));
+	}
 
 	private bool _startFullscreen = true;
 
@@ -468,12 +468,12 @@ public bool YouTubeClassicMode
 		}
 	}
 
-private string _youtubeApiKey = string.Empty;
+	private string _youtubeApiKey = string.Empty;
 
-public string YouTubeApiKey
-{
-	get => _youtubeApiKey;
-	set => SetProperty(ref _youtubeApiKey,
+	public string YouTubeApiKey
+	{
+		get => _youtubeApiKey;
+		set => SetProperty(ref _youtubeApiKey,
 		value?.Trim() ?? string.Empty, nameof(YouTubeApiKey));
-}
+	}
 }
