@@ -66,7 +66,7 @@ public partial class MainWindow : Window
 
 	private WebView2? _youtubeTvBrowser;
 
-private ClassicYouTubeView? _classicYouTubeView;
+	private ClassicYouTubeView? _classicYouTubeView;
 
 	private DispatcherTimer? _bootStateTimer;
 
@@ -1475,8 +1475,8 @@ private ClassicYouTubeView? _classicYouTubeView;
 		{
 			_signInToastSequenceActive = false;
 			StopSignInIconBlink();
-SignInToast.Opacity = 0.0;
-SignInToast.BeginAnimation(UIElement.OpacityProperty, null);
+			SignInToast.Opacity = 0.0;
+			SignInToast.BeginAnimation(UIElement.OpacityProperty, null);
 			SignInToastGlow.Opacity = 0.0;
 			SignInToastGlowScale.ScaleX = 0.0;
 			SignInToastPill.Opacity = 0.0;
@@ -1663,13 +1663,13 @@ SignInToast.BeginAnimation(UIElement.OpacityProperty, null);
 		if (_viewModel.IsYouTubeTvOpen)
 		{
 			if (_viewModel.Settings.YouTubeClassicMode)
-{
-await OpenClassicYouTubeAsync();
-return;
-}
+			{
+				await OpenClassicYouTubeAsync();
+				return;
+			}
 
-await EnsureYouTubeTvBrowserAsync();
-_youtubeTvBrowser?.Focus();
+			await EnsureYouTubeTvBrowserAsync();
+			_youtubeTvBrowser?.Focus();
 		}
 		else
 		{
@@ -1678,42 +1678,40 @@ _youtubeTvBrowser?.Focus();
 	}
 
 	private async Task OpenClassicYouTubeAsync()
-{
-if (_classicYouTubeView != null)
-return;
+	{
+		if (_classicYouTubeView != null)
+			return;
 
-string? apiKey = _viewModel.Settings.YouTubeApiKey;
+		string? apiKey = _viewModel.Settings.YouTubeApiKey;
 
-if (string.IsNullOrWhiteSpace(apiKey))
-{
-_viewModel.CloseYouTubeTvCommand.Execute(null);
-_viewModel.ShowDashboardToast("YouTube", "API key not configured");
-return;
-}
+		if (string.IsNullOrWhiteSpace(apiKey))
+		{
+			_viewModel.CloseYouTubeTvCommand.Execute(null);
+			_viewModel.ShowDashboardToast("YouTube", "API key not configured");
+			return;
+		}
 
-try
-{
-var view = new ClassicYouTubeView(
-new YouTubeService(apiKey), _audioService, _viewModel);
+		try
+		{
+			var view = new ClassicYouTubeView(
+				new YouTubeService(apiKey), _audioService, _viewModel);
 
+			_classicYouTubeView = view;
+			ClassicYouTubeHost.Content = view;
+			ClassicYouTubeHost.Visibility = Visibility.Visible;
 
-
-_classicYouTubeView = view;
-ClassicYouTubeHost.Content = view;
-ClassicYouTubeHost.Visibility = Visibility.Visible;
-
-view.Focus();
-await view.LoadAsync();
-}
-catch (Exception exception)
-{
-App.LogException(exception, nameof(OpenClassicYouTubeAsync));
-_viewModel.CloseYouTubeTvCommand.Execute(null);
-_viewModel.ShowDashboardToast("YouTube", "Could not open");
-}
-}
-
-private async Task EnsureYouTubeTvBrowserAsync()
+			view.Focus();
+			await view.LoadAsync();
+		}
+		catch (Exception exception)
+		{
+			App.LogException(exception, nameof(OpenClassicYouTubeAsync));
+			_viewModel.CloseYouTubeTvCommand.Execute(null);
+			_viewModel.ShowDashboardToast("YouTube", "Could not open");
+		}
+	}
+	
+	private async Task EnsureYouTubeTvBrowserAsync()
 	{
 		try
 		{
@@ -1772,14 +1770,14 @@ private async Task EnsureYouTubeTvBrowserAsync()
 	}
 
 	private void CleanupYouTubeTvBrowser()
-{
-if (_classicYouTubeView != null)
-{
-_classicYouTubeView.Dispose();
-_classicYouTubeView = null;
-ClassicYouTubeHost.Content = null;
-ClassicYouTubeHost.Visibility = Visibility.Collapsed;
-}
+	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.Dispose();
+			_classicYouTubeView = null;
+			ClassicYouTubeHost.Content = null;
+			ClassicYouTubeHost.Visibility = Visibility.Collapsed;
+		}
 
 		_youtubeTvNavigationStarted = false;
 		if (_youtubeTvBrowser == null)
@@ -1816,12 +1814,12 @@ ClassicYouTubeHost.Visibility = Visibility.Collapsed;
 	}
 
 	private bool HandleYouTubeTvInput(DashboardInputAction action)
-{
-if (_classicYouTubeView != null)
-{
-_classicYouTubeView.HandleInput(action);
-return true;
-}
+	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.HandleInput(action);
+			return true;
+		}
 
 		if (action == DashboardInputAction.Back)
 		{
@@ -3581,12 +3579,12 @@ return true;
 	}
 
 	private void FocusFirstButton()
-{
-if (_classicYouTubeView != null)
-{
-_classicYouTubeView.Focus();
-return;
-}
+	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.Focus();
+			return;
+		}
 
 		if (_viewModel.IsDetailsOpen)
 		{
