@@ -46,6 +46,7 @@
     <Page Include="themes\*.xaml" />
     <Page Include="views\*.xaml" />
     <Page Include="views\tabs\*.xaml" />
+    <Page Include="views\youtube\*.xaml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -73,5 +74,6 @@
     <PackageReference Include="NAudio" Version="2.2.1" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
   </ItemGroup>
+
 
 </Project>
