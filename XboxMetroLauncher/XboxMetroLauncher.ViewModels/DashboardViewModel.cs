@@ -8279,10 +8279,10 @@ public sealed class DashboardViewModel : ObservableObject
 		case "home.recent":
 			OpenGameDetails();
 			break;
-		case "home.youtube":
+case "home.youtube":
 case "apps.youtube":
-OpenYouTube();
-break;
+    OpenYouTube();
+    break;
 		case "games.mygames":
 			OpenMyGames();
 			break;
