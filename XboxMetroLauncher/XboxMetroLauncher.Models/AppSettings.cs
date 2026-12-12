@@ -9,8 +9,8 @@ private bool _youtubeClassicMode;
 
 public bool YouTubeClassicMode
 {
-get => _youtubeClassicMode;
-set => SetProperty(ref _youtubeClassicMode, value, nameof(YouTubeClassicMode));
+	get => _youtubeClassicMode;
+	set => SetProperty(ref _youtubeClassicMode, value, nameof(YouTubeClassicMode));
 }
 
 	private bool _startFullscreen = true;
@@ -472,8 +472,8 @@ private string _youtubeApiKey = string.Empty;
 
 public string YouTubeApiKey
 {
-get => _youtubeApiKey;
-set => SetProperty(ref _youtubeApiKey,
-value?.Trim() ?? string.Empty, nameof(YouTubeApiKey));
+	get => _youtubeApiKey;
+	set => SetProperty(ref _youtubeApiKey,
+		value?.Trim() ?? string.Empty, nameof(YouTubeApiKey));
 }
 }
