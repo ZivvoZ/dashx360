@@ -1,0 +1,159 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>DashX360 YouTube</title>
+    <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="player"
+        title="YouTube video player"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowfullscreen>
+    </iframe>
+
+    <script>
+        const query = new URLSearchParams(location.search);
+        const id = query.get("v");
+        const controls = query.get("controls") === "1";
+        const autoplay = query.get("play") !== "0";
+        const start = Math.max(0, Number(query.get("start")) || 0);
+        const volume = Math.max(0, Math.min(100, Number(query.get("volume") ?? 100)));
+
+        let player;
+        let ready = false;
+        let status = "Loading...";
+
+        function reportState() {
+            window.chrome.webview.postMessage({
+                current: ready ? player.getCurrentTime() || 0 : 0,
+                duration: ready ? player.getDuration() || 0 : 0,
+                status
+            });
+        }
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player("player", {
+                events: {
+                    onReady(event) {
+                        ready = true;
+                        status = "";
+                        event.target.setVolume(volume);
+
+                        if (autoplay)
+                            event.target.playVideo();
+
+                        reportState();
+                    },
+
+                    onStateChange(event) {
+                        if (event.data === YT.PlayerState.PLAYING)
+                            status = "";
+
+                        reportState();
+                    },
+
+                    onAutoplayBlocked() {
+                        status = "Press A to play";
+                        reportState();
+                    },
+
+                    onError(event) {
+                        status = "Playback error " + event.data;
+                        reportState();
+                    }
+                }
+            });
+        }
+
+        window.chrome.webview.addEventListener("message", event => {
+            if (!ready)
+                return;
+
+            switch (event.data) {
+                case "toggle":
+                    if (player.getPlayerState() === YT.PlayerState.PLAYING)
+                        player.pauseVideo();
+                    else
+                        player.playVideo();
+                    break;
+
+                case "rewind":
+                    player.seekTo(Math.max(0, player.getCurrentTime() - 10), true);
+                    break;
+
+                case "forward":
+                    if (player.getDuration() > 0)
+                        player.seekTo(
+                            Math.min(player.getDuration(), player.getCurrentTime() + 10),
+                            true
+                        );
+                    break;
+
+                case "volumeDown":
+                    player.setVolume(Math.max(0, player.getVolume() - 10));
+                    break;
+
+                case "volumeUp":
+                    player.setVolume(Math.min(100, player.getVolume() + 10));
+                    break;
+
+                case "controls":
+                    query.set("controls", controls ? "0" : "1");
+                    query.set("start", Math.floor(player.getCurrentTime()));
+                    query.set("volume", player.getVolume());
+                    query.set("play",
+                        player.getPlayerState() === YT.PlayerState.PLAYING ? "1" : "0");
+
+                    location.replace(location.pathname + "?" + query.toString());
+                    break;
+            }
+
+            reportState();
+        });
+
+        if (/^[a-zA-Z0-9_-]{11}$/.test(id ?? "")) {
+            const parameters = new URLSearchParams({
+                autoplay: autoplay ? "1" : "0",
+                controls: controls ? "1" : "0",
+                enablejsapi: "1",
+                origin: location.origin,
+                playsinline: "1",
+                rel: "0",
+                color: "white",
+                start: Math.floor(start)
+            });
+
+            document.getElementById("player").src =
+                "https://www.youtube.com/embed/" + id + "?" + parameters;
+
+            const script = document.createElement("script");
+            script.src = "https://www.youtube.com/iframe_api";
+            script.onerror = () => {
+                status = "Could not initialize playback";
+                reportState();
+            };
+
+            document.head.appendChild(script);
+            setInterval(reportState, 500);
+        }
+    </script>
+</body>
+</html>

@@ -3579,6 +3579,7 @@
             </controls:BladesLoadingIndicator>
           </Grid>
         </Grid>
+        <ContentControl Name="ClassicYouTubeHost" Visibility="Collapsed" Panel.ZIndex="999" />
         <Canvas Name="SignInToastOverlay" Width="1280" Height="720" ClipToBounds="False" IsHitTestVisible="False" ZIndex="1000">
           <Canvas Name="SignInToast" Left="479.3333" Top="581.3333" Width="319.3333" Height="78.6667" ClipToBounds="False" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
             <UIElement.RenderTransform>
@@ -3658,7 +3659,21 @@
       </Grid>
       </Grid>
     </Viewbox>
-    <Grid Name="YouTubeTvOverlay" Background="#FF050505" Visibility="{Binding IsYouTubeTvOpen, Converter={StaticResource BooleanToVisibilityConverter}}" Panel.ZIndex="80">
+    <Grid Name="YouTubeTvOverlay" Background="#FF050505" Panel.ZIndex="80">
+      <Grid.Style>
+        <Style TargetType="Grid">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsYouTubeTvOpen}" Value="True" />
+                <Condition Binding="{Binding Settings.YouTubeClassicMode}" Value="False" />
+              </MultiDataTrigger.Conditions>
+              <Setter Property="Visibility" Value="Visible" />
+            </MultiDataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Grid.Style>
       <Grid.RowDefinitions>
         <RowDefinition Height="*" />
         <RowDefinition Height="48" />

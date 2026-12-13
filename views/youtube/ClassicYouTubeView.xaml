@@ -1,0 +1,621 @@
+﻿<UserControl x:Class="XboxMetroLauncher.Views.ClassicYouTubeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Width="1280" Height="720" Focusable="True"
+    FontFamily="Convection, Xbox 360, Segoe UI"
+    Foreground="White" Background="#30355F">
+
+    <Grid>
+        <Image x:Name="YouTubeBackground"
+            Width="1280" Height="720"
+            Stretch="Fill"
+            IsHitTestVisible="False"
+            Tag="Local\Backgrounds\background.png"
+            Loaded="Artwork_OnLoaded"/>
+
+        <Canvas x:Name="HomeCanvas" ClipToBounds="True" Visibility="Collapsed">
+
+            <ListBox x:Name="HomeTabs"
+                Canvas.Left="154" Canvas.Top="145" Width="1126"
+                Background="Transparent" BorderThickness="0"
+                ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                ScrollViewer.CanContentScroll="False"
+                SelectionChanged="HomeTabs_OnSelectionChanged"
+                PreviewMouseLeftButtonUp="HomeTabs_OnMouseUp">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Foreground" Value="#A6A7B9"/>
+                        <Setter Property="FontSize" Value="26"/>
+                        <Setter Property="FontStretch" Value="Condensed"/>
+                        <Setter Property="Margin" Value="0,0,28,0"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+
+            <ListBox x:Name="CategoryList"
+                Canvas.Left="150" Canvas.Top="204"
+                Width="978" Height="376" Tag="3"
+                Background="Transparent" BorderThickness="0"
+                PreviewMouseLeftButtonUp="CategoryList_OnMouseUp">
+
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter/>
+                    </ControlTemplate>
+                </ListBox.Template>
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" Rows="2"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                        <Setter Property="Height" Value="180"/>
+                        <Setter Property="Margin" Value="4"/>
+                        <Setter Property="Background" Value="Black"/>
+                        <Setter Property="Foreground" Value="#EEEEEE"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="BorderBrush" Value="White"/>
+                                <Setter Property="Foreground" Value="#111111"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ClipToBounds="True" Background="Black">
+                            <Image Source="{Binding ThumbnailUrl}"
+                                Stretch="UniformToFill"/>
+
+                            <Border VerticalAlignment="Bottom"
+                                MinHeight="50" Padding="10,5">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#D0000000"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected,
+                                                RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                Value="True">
+                                                <Setter Property="Background" Value="#DDFFFFFF"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}"
+                                        FontSize="23" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="18"
+                                        TextTrimming="CharacterEllipsis" Opacity="0.8">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Subtitle}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <TextBlock x:Name="HomeMessage"
+                Canvas.Left="154" Canvas.Top="250"
+                Width="978" FontSize="26" TextWrapping="Wrap"
+                Visibility="Collapsed"/>
+
+            <StackPanel Canvas.Left="66" Canvas.Bottom="38"
+                Orientation="Horizontal">
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF6CB344"><TextBlock Text="A" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Select" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFD73A3A"><TextBlock Text="B" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Exit" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFE0C33C"><TextBlock Text="Y" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Search" FontSize="20" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Canvas>
+
+        <Canvas x:Name="ChannelBrowserCanvas" ClipToBounds="True" Visibility="Collapsed">
+
+            <TextBlock x:Name="ChannelBrowserTitle" Canvas.Left="70" Canvas.Top="110"
+                Text="recommended channels" FontSize="36"/>
+
+            <TextBlock x:Name="ChannelPositionText" Canvas.Left="70"
+                Canvas.Top="164" FontSize="20"/>
+
+            <ListBox x:Name="ChannelBrowserList"
+                Canvas.Left="70" Canvas.Top="235"
+                Background="Transparent" BorderThickness="0"
+                SelectionChanged="ChannelBrowserList_OnSelectionChanged"
+                PreviewMouseLeftButtonUp="ChannelBrowserList_OnMouseUp">
+
+                <ListBox.RenderTransform>
+                    <TranslateTransform x:Name="ChannelCarouselOffset"/>
+                </ListBox.RenderTransform>
+
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter/>
+                    </ControlTemplate>
+                </ListBox.Template>
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Width" Value="202"/>
+                        <Setter Property="Height" Value="332"/>
+                        <Setter Property="Margin" Value="0,0,12,0"/>
+                        <Setter Property="Background" Value="Black"/>
+                        <Setter Property="Foreground" Value="#EEEEEE"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#F2F2F2"/>
+                                <Setter Property="Foreground" Value="#151515"/>
+                                <Setter Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <Image Source="{Binding ThumbnailUrl}" Height="198"
+                                Stretch="UniformToFill"/>
+                            <TextBlock Text="{Binding Title}" FontSize="22"
+                                Margin="10,8,10,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Subtitle}" FontSize="18"
+                                Margin="10,24,10,0" Opacity="0.7"
+                                TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Canvas.Left="66" Canvas.Bottom="38"
+                Orientation="Horizontal">
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF6CB344"><TextBlock Text="A" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Select" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFD73A3A"><TextBlock Text="B" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Back" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF277DB8"><TextBlock Text="X" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="YouTube Home" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFE0C33C"><TextBlock Text="Y" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Search" FontSize="20" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Canvas>
+
+        <Canvas x:Name="BrowserCanvas" ClipToBounds="True">
+
+            <TextBlock x:Name="BrowserTitle" Canvas.Left="77" Canvas.Top="110"
+                Text="videos" FontSize="36"/>
+
+            <TextBlock x:Name="PositionText" Canvas.Left="77"
+                Canvas.Top="156" FontSize="20" Foreground="#DDDDDD"/>
+
+            <TextBlock x:Name="StatusText" Canvas.Left="77"
+                Canvas.Top="192" FontSize="20"/>
+
+            <ListBox x:Name="VideoList"
+                Canvas.Left="77" Canvas.Top="235"
+                Background="Transparent" BorderThickness="0"
+                SelectionChanged="VideoList_OnSelectionChanged"
+                PreviewMouseLeftButtonUp="VideoList_OnMouseUp">
+
+                <ListBox.RenderTransform>
+                    <TranslateTransform x:Name="CarouselOffset"/>
+                </ListBox.RenderTransform>
+
+                <ListBox.Template>
+                    <ControlTemplate TargetType="ListBox">
+                        <ItemsPresenter/>
+                    </ControlTemplate>
+                </ListBox.Template>
+
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Width" Value="355"/>
+                        <Setter Property="Height" Value="332"/>
+                        <Setter Property="Margin" Value="0,0,12,0"/>
+                        <Setter Property="Background" Value="#080808"/>
+                        <Setter Property="Foreground" Value="#EEEEEE"/>
+                        <Setter Property="BorderBrush" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="2"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#F2F2F2"/>
+                                <Setter Property="Foreground" Value="#151515"/>
+                                <Setter Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="197"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Background="Black">
+                                <Image Source="{Binding ThumbnailUrl}" Stretch="Uniform"/>
+                                <Border Background="#C0000000"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom"
+                                    Padding="5,2">
+                                    <TextBlock Text="{Binding DurationText}"
+                                        Foreground="White" FontSize="15"/>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Grid.Row="1" Margin="10,8">
+                                <TextBlock Text="{Binding Title}"
+                                    FontSize="22" TextWrapping="Wrap"
+                                    TextTrimming="CharacterEllipsis" LineHeight="25" LineStackingStrategy="BlockLineHeight" MaxHeight="50"/>
+                                <TextBlock Text="{Binding Subtitle}"
+                                    FontSize="19" Opacity="0.7"
+                                    TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                <Border Background="#666666"
+                                    HorizontalAlignment="Left"
+                                    Padding="3,1" Margin="0,4,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHd}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="HD" Foreground="White" FontSize="12"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <StackPanel Canvas.Left="77" Canvas.Bottom="38"
+                Orientation="Horizontal">
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF6CB344"><TextBlock Text="A" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Select" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFD73A3A"><TextBlock Text="B" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Back" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF277DB8"><TextBlock Text="X" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="YouTube Home" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFE0C33C"><TextBlock Text="Y" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Search" FontSize="20" Margin="6,0,0,0"/>
+            </StackPanel>
+        </Canvas>
+
+        <Canvas x:Name="SearchCanvas" Background="#30355F"
+            Visibility="Collapsed">
+
+            <Image Width="1280" Height="720"
+                Stretch="Fill"
+                Source="{Binding Source, ElementName=YouTubeBackground}"
+                IsHitTestVisible="False"/>
+            <TextBlock Canvas.Left="77" Canvas.Top="110"
+                Text="search" FontSize="36"/>
+
+            <TextBox x:Name="SearchBox"
+                Canvas.Left="77" Canvas.Top="180"
+                Width="850" Height="54"
+                FontSize="26" Padding="10,4"
+                Background="White" Foreground="Black"
+                BorderThickness="0" MaxLength="200"
+                VerticalContentAlignment="Center"/>
+
+            <Button Canvas.Left="935" Canvas.Top="180"
+                Width="160" Height="54" Content="Search"
+                FontSize="23" Background="Black" Foreground="White"
+                BorderBrush="White" Click="SearchSubmit_OnClick"/>
+
+            <StackPanel Canvas.Left="77" Canvas.Bottom="38"
+                Orientation="Horizontal">
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FF6CB344"><TextBlock Text="A" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Search" FontSize="20" Margin="6,0,20,0"/>
+                <Border Width="24" Height="24" CornerRadius="12" Background="#FFD73A3A"><TextBlock Text="B" Foreground="White" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                <TextBlock Text="Back" FontSize="20" Margin="6,0,20,0"/>
+            </StackPanel>
+        </Canvas>
+
+        <Grid HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,42,72,0"
+            IsHitTestVisible="False">
+
+            <Image x:Name="YouTubeLogo"
+                Width="115" Height="48"
+                Stretch="Uniform" Opacity="0.78"
+                Tag="Local\Logo\yt-logo.png"
+                Loaded="Artwork_OnLoaded"/>
+
+            <TextBlock Text="YouTube" FontSize="34"
+                Foreground="#CCD0D8">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Source, ElementName=YouTubeLogo}"
+                                Value="{x:Null}">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+
+        <Grid x:Name="PlayerPanel" Visibility="Collapsed" Background="Black">
+
+
+            <ContentControl x:Name="PlayerHost"
+                Width="1280" Height="720"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"/>
+
+            <StackPanel Width="850"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,24,0,0"
+                Visibility="{Binding Visibility, ElementName=PlayerChrome}">
+
+                <DockPanel>
+                    <TextBlock x:Name="PlayerDuration" DockPanel.Dock="Right"
+                        FontSize="17" Text="0:00"/>
+                    <TextBlock x:Name="PlayerStatus" FontSize="17"
+                        Foreground="#CCCCCC"/>
+                </DockPanel>
+
+                <ProgressBar x:Name="PlayerProgress"
+                    Height="2" Minimum="0" Maximum="1"
+                    Background="#666666" Foreground="#EBEBEB"
+                    BorderThickness="0" Margin="0,4,0,6"/>
+
+                <TextBlock x:Name="PlayerTime"
+                    FontSize="17" Text="0:00"/>
+            </StackPanel>
+
+            <StackPanel x:Name="PlayerChrome"
+                Width="960" HorizontalAlignment="Center"
+                VerticalAlignment="Top" Margin="0,454,0,0"
+                Visibility="Collapsed">
+
+                <TextBlock x:Name="PlayingTitle" FontSize="22"
+                    TextTrimming="CharacterEllipsis"
+                    Visibility="{Binding Visibility, ElementName=PlayerInfo}"/>
+
+                <TextBlock x:Name="PlayerInfo" FontSize="18"
+                    Visibility="Collapsed" Margin="0,0,0,8"
+                    Foreground="#DDDDDD" TextTrimming="CharacterEllipsis"/>
+
+                <ListBox x:Name="PlayerMenu"
+                    HorizontalAlignment="Center"
+                    Background="Transparent" BorderThickness="0"
+                    PreviewMouseLeftButtonUp="PlayerMenu_OnMouseUp">
+
+                    <ListBox.Resources>
+                        <Style x:Key="PlayerActionIcon" TargetType="Image">
+                            <Setter Property="Width" Value="52"/>
+                            <Setter Property="Height" Value="41"/>
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Top"/>
+                            <Setter Property="Margin" Value="0,10,0,0"/>
+                            <Setter Property="Stretch" Value="Uniform"/>
+                            <EventSetter Event="Loaded" Handler="Artwork_OnLoaded"/>
+                        </Style>
+                    </ListBox.Resources>
+
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Width" Value="120"/>
+                            <Setter Property="Height" Value="118"/>
+                            <Setter Property="Margin" Value="1,0"/>
+                            <Setter Property="Background" Value="#080808"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="BorderBrush" Value="#191919"/>
+                            <Setter Property="BorderThickness" Value="2"/>
+                            <Setter Property="FontSize" Value="19"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="8">
+                                            <ContentPresenter HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="BorderBrush" Value="White"/>
+                                    <Setter Property="Background" Value="#181818"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBoxItem>
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_Related.png"/>
+                            <TextBlock Text="Related&#10;Videos"
+                                VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem>
+                        <Grid Height="98">
+                            <TextBlock Text="&#xE8D5;"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="36"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Top"
+                                Margin="0,12,0,0"/>
+                            <TextBlock Text="Channel&#10;Videos"
+                                VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Watch Later">
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_WatchLater_Add.png"/>
+                            <TextBlock Text="Watch&#10;Later"
+                                VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Like">
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_Like.png"/>
+                            <TextBlock Text="Like" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Dislike">
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_Dislike.png"/>
+                            <TextBlock Text="Dislike" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem Tag="Flag">
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_Flag.png"/>
+                            <TextBlock Text="Flag" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+
+                    <ListBoxItem>
+                        <Grid Height="98">
+                            <Image Style="{StaticResource PlayerActionIcon}"
+                                Tag="Local\Icons\ActionIcon_InfoPane.png"/>
+                            <TextBlock Text="Info Pane" VerticalAlignment="Bottom"/>
+                        </Grid>
+                    </ListBoxItem>
+                </ListBox>
+            </StackPanel>
+        </Grid>
+
+        <Grid x:Name="SplashPanel"
+            Background="Black"
+            Visibility="Collapsed">
+
+            <Image Stretch="Fill"
+                Tag="Local/Splash/YouTubeSplashBackground720P.jpg"
+                Loaded="Artwork_OnLoaded"/>
+
+            <Image x:Name="SplashArtwork"
+                Stretch="Fill" Opacity="0"
+                Tag="Local/Splash/YouTubeSplashScreen720P.jpg"
+                Loaded="Artwork_OnLoaded"/>
+        </Grid>
+
+    </Grid>
+</UserControl>

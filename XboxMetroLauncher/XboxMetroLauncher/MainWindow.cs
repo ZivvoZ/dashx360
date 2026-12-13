@@ -66,6 +66,8 @@ public partial class MainWindow : Window
 
 	private WebView2? _youtubeTvBrowser;
 
+	private ClassicYouTubeView? _classicYouTubeView;
+
 	private DispatcherTimer? _bootStateTimer;
 
 	private DateTime _bootStartedAt;
@@ -1397,6 +1399,7 @@ public partial class MainWindow : Window
 		{
 			_signInToastSequenceActive = true;
 			PrepareSignInToastText(line1, line2);
+			SignInToast.BeginAnimation(UIElement.OpacityProperty, null);
 			SignInToast.Opacity = 0.0;
 			SignInToastGlow.Opacity = 0.0;
 			SignInToastGlowScale.ScaleX = 0.0;
@@ -1473,6 +1476,7 @@ public partial class MainWindow : Window
 			_signInToastSequenceActive = false;
 			StopSignInIconBlink();
 			SignInToast.Opacity = 0.0;
+			SignInToast.BeginAnimation(UIElement.OpacityProperty, null);
 			SignInToastGlow.Opacity = 0.0;
 			SignInToastGlowScale.ScaleX = 0.0;
 			SignInToastPill.Opacity = 0.0;
@@ -1658,12 +1662,52 @@ public partial class MainWindow : Window
 	{
 		if (_viewModel.IsYouTubeTvOpen)
 		{
+			if (_viewModel.Settings.YouTubeClassicMode)
+			{
+				await OpenClassicYouTubeAsync();
+				return;
+			}
+
 			await EnsureYouTubeTvBrowserAsync();
 			_youtubeTvBrowser?.Focus();
 		}
 		else
 		{
 			CleanupYouTubeTvBrowser();
+		}
+	}
+
+	private async Task OpenClassicYouTubeAsync()
+	{
+		if (_classicYouTubeView != null)
+			return;
+
+		string? apiKey = _viewModel.Settings.YouTubeApiKey;
+
+		if (string.IsNullOrWhiteSpace(apiKey))
+		{
+			_viewModel.CloseYouTubeTvCommand.Execute(null);
+			_viewModel.ShowDashboardToast("YouTube", "API key not configured");
+			return;
+		}
+
+		try
+		{
+			var view = new ClassicYouTubeView(
+				new YouTubeService(apiKey), _audioService, _viewModel);
+
+			_classicYouTubeView = view;
+			ClassicYouTubeHost.Content = view;
+			ClassicYouTubeHost.Visibility = Visibility.Visible;
+
+			view.Focus();
+			await view.LoadAsync();
+		}
+		catch (Exception exception)
+		{
+			App.LogException(exception, nameof(OpenClassicYouTubeAsync));
+			_viewModel.CloseYouTubeTvCommand.Execute(null);
+			_viewModel.ShowDashboardToast("YouTube", "Could not open");
 		}
 	}
 
@@ -1727,6 +1771,14 @@ public partial class MainWindow : Window
 
 	private void CleanupYouTubeTvBrowser()
 	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.Dispose();
+			_classicYouTubeView = null;
+			ClassicYouTubeHost.Content = null;
+			ClassicYouTubeHost.Visibility = Visibility.Collapsed;
+		}
+
 		_youtubeTvNavigationStarted = false;
 		if (_youtubeTvBrowser == null)
 		{
@@ -1763,6 +1815,12 @@ public partial class MainWindow : Window
 
 	private bool HandleYouTubeTvInput(DashboardInputAction action)
 	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.HandleInput(action);
+			return true;
+		}
+
 		if (action == DashboardInputAction.Back)
 		{
 			_ = HandleYouTubeTvBackAsync();
@@ -3522,6 +3580,12 @@ public partial class MainWindow : Window
 
 	private void FocusFirstButton()
 	{
+		if (_classicYouTubeView != null)
+		{
+			_classicYouTubeView.Focus();
+			return;
+		}
+
 		if (_viewModel.IsDetailsOpen)
 		{
 			TryFocus(GetFirstVisibleDetailsButton() ?? FindFocusableControl((DependencyObject?)(object)GameDetailsOverlay));
@@ -4012,7 +4076,7 @@ public partial class MainWindow : Window
 		}
 		if (_viewModel.IsYouTubeTvOpen)
 		{
-			return (DependencyObject?)(object)YouTubeTvOverlay;
+			return _classicYouTubeView != null ? (DependencyObject)ClassicYouTubeHost : YouTubeTvOverlay;
 		}
 		return null;
 	}
