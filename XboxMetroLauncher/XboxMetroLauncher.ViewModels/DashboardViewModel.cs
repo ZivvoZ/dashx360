@@ -373,8 +373,8 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			return Settings.DisplayResolution switch
 			{
-				"21:9" => 1680.0,
-				_ => 1280.0,
+				"21:9" => 1680.0, 
+				_ => 1280.0, 
 			};
 		}
 	}
@@ -385,8 +385,8 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			return Settings.DisplayResolution switch
 			{
-				"21:9" => 720.0,
-				_ => 720.0,
+				"21:9" => 720.0, 
+				_ => 720.0, 
 			};
 		}
 	}
@@ -751,7 +751,7 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			if (SetProperty(ref _selectedBladesMenuIndex, value, "SelectedBladesMenuIndex"))
 			{
-				IsBladesTraySelected = false;
+				IsBladesTraySelected=false;
 				OnPropertyChanged("SelectedBladesMenuItem");
 				NotifyActiveBladesMenuChanged();
 			}
@@ -2569,9 +2569,9 @@ public sealed class DashboardViewModel : ObservableObject
 
 	public string RunningGameFooterActionText => _runningGameService.State switch
 	{
-		RunningGameState.Launching => "Finding Game...",
-		RunningGameState.None => "No Game Running",
-		_ => "Close Game",
+		RunningGameState.Launching => "Finding Game...", 
+		RunningGameState.None => "No Game Running", 
+		_ => "Close Game", 
 	};
 
 	public bool IsAudioAnalysisRunning => _audioAnalysisService.IsRunning;
@@ -2907,12 +2907,12 @@ public sealed class DashboardViewModel : ObservableObject
 			new GameDetailsTabViewModel("gallery", "gallery")
 		};
 		GameDetailsTabs[0].IsSelected = true;
-		SelectGameCommand = new RelayCommand(delegate (object? parameter)
+		SelectGameCommand = new RelayCommand(delegate(object? parameter)
 		{
 			SelectGame(parameter as GameCardViewModel);
 		});
 		LaunchGameCommand = new AsyncRelayCommand((object? parameter) => LaunchGameAsync(parameter as GameCardViewModel));
-		LaunchAppLibraryTileCommand = new RelayCommand(delegate (object? parameter)
+		LaunchAppLibraryTileCommand = new RelayCommand(delegate(object? parameter)
 		{
 			AppLibraryTileViewModel? appLibraryTileViewModel = parameter as AppLibraryTileViewModel;
 			SelectedAppLibraryTile = appLibraryTileViewModel;
@@ -2946,7 +2946,7 @@ public sealed class DashboardViewModel : ObservableObject
 			}
 		});
 		SubmitSearchCommand = new AsyncRelayCommand(SubmitSearchAsync);
-		UseTrendingSearchCommand = new RelayCommand(delegate (object? parameter)
+		UseTrendingSearchCommand = new RelayCommand(delegate(object? parameter)
 		{
 			SearchQuery = parameter?.ToString() ?? string.Empty;
 			SubmitSearchAsync();
@@ -2955,7 +2955,7 @@ public sealed class DashboardViewModel : ObservableObject
 		CloseSearchCommand = new RelayCommand((Action)(() => CloseSearchOverlay(playSound: true)));
 		ShowDetailsCommand = new RelayCommand(OpenGameDetails);
 		CloseDetailsCommand = new RelayCommand((Action)(() => CloseDetails(playSound: true)));
-		SelectGameDetailsTabCommand = new RelayCommand(delegate (object? parameter)
+		SelectGameDetailsTabCommand = new RelayCommand(delegate(object? parameter)
 		{
 			SelectGameDetailsTab(parameter?.ToString() ?? string.Empty);
 		});
@@ -3017,7 +3017,7 @@ public sealed class DashboardViewModel : ObservableObject
 			OpenExternalUrl("https://steamid.io/lookup", "Opening SteamID lookup");
 		});
 		OpenThemeMenuCommand = new RelayCommand(OpenThemeMenu);
-		OpenBladesMenuItemCommand = new RelayCommand(delegate (object? parameter)
+		OpenBladesMenuItemCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is BladesMenuItemViewModel bladesMenuItemViewModel)
 			{
@@ -3026,7 +3026,7 @@ public sealed class DashboardViewModel : ObservableObject
 			}
 			OpenBladesMenuItem(parameter as string);
 		});
-		SwitchBladesBladeCommand = new RelayCommand(delegate (object? parameter)
+		SwitchBladesBladeCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is BladesBladeViewModel bladesBladeViewModel)
 			{
@@ -3052,7 +3052,7 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			MoveDashboardCustomizerTab(1);
 		}, null);
-		SelectDashboardTileCommand = new RelayCommand(delegate (object? parameter)
+		SelectDashboardTileCommand = new RelayCommand(delegate(object? parameter)
 		{
 			SelectDashboardTile(parameter as DashboardTileCustomizationViewModel);
 		});
@@ -3070,11 +3070,11 @@ public sealed class DashboardViewModel : ObservableObject
 		ChooseThemeAppsImageCommand = new AsyncRelayCommand((object? _) => ChooseThemeSectionImageAsync("apps"));
 		SaveThemeCommand = new AsyncRelayCommand(SaveThemeAsync);
 		ToggleQuickMenuCommand = new RelayCommand(ToggleQuickMenu);
-		LaunchDashboardTileCommand = new RelayCommand(delegate (object? parameter)
+		LaunchDashboardTileCommand = new RelayCommand(delegate(object? parameter)
 		{
 			LaunchDashboardTile(parameter as string);
 		});
-		OpenMyGamesCommand = new RelayCommand(delegate (object? parameter)
+		OpenMyGamesCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is string key && TryLaunchDashboardTileOverride(key))
 			{
@@ -3082,7 +3082,7 @@ public sealed class DashboardViewModel : ObservableObject
 			}
 			OpenMyGames();
 		});
-		OpenMyAppsCommand = new RelayCommand(delegate (object? parameter)
+		OpenMyAppsCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is string key && TryLaunchDashboardTileOverride(key))
 			{
@@ -3101,7 +3101,7 @@ public sealed class DashboardViewModel : ObservableObject
 		RemoveSelectedGameCommand = new AsyncRelayCommand(RemoveSelectedGameAsync);
 		OpenProfileEditorCommand = new RelayCommand(OpenProfileEditor);
 		CloseProfileEditorCommand = new RelayCommand((Action)(() => CloseProfileEditor(playSound: true)));
-		OpenMusicPlayerCommand = new RelayCommand(delegate (object? parameter)
+		OpenMusicPlayerCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is string key && TryLaunchDashboardTileOverride(key))
 			{
@@ -3124,7 +3124,7 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			OpenMusicPlayer(transparent: false, playSound: false);
 		});
-		OpenMusicNowPlayingCommand = new RelayCommand(delegate (object? parameter)
+		OpenMusicNowPlayingCommand = new RelayCommand(delegate(object? parameter)
 		{
 			bool flag = default(bool);
 			int num3;
@@ -3162,15 +3162,15 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			MusicVolume += 0.05;
 		});
-		PlaySelectedMusicCommand = new RelayCommand(delegate (object? parameter)
+		PlaySelectedMusicCommand = new RelayCommand(delegate(object? parameter)
 		{
 			PlayMusicTrack(parameter as MusicTrackViewModel);
 		});
-		SelectMusicBrowserMenuItemCommand = new RelayCommand(delegate (object? parameter)
+		SelectMusicBrowserMenuItemCommand = new RelayCommand(delegate(object? parameter)
 		{
 			SelectMusicBrowserMenuItem(parameter as MusicBrowserMenuItemViewModel);
 		});
-		OpenMusicBrowserResultCommand = new RelayCommand(delegate (object? parameter)
+		OpenMusicBrowserResultCommand = new RelayCommand(delegate(object? parameter)
 		{
 			OpenMusicBrowserResult(parameter as MusicBrowserResultItemViewModel);
 		});
@@ -3181,7 +3181,7 @@ public sealed class DashboardViewModel : ObservableObject
 		OpenYouTubeCommand = new RelayCommand(OpenYouTube);
 		CloseYouTubeTvCommand = new RelayCommand(CloseYouTubeTv);
 		OpenFriendsOverlayCommand = new RelayCommand(RequestFriendsOverlay);
-		SwitchTabCommand = new RelayCommand(delegate (object? parameter)
+		SwitchTabCommand = new RelayCommand(delegate(object? parameter)
 		{
 			if (parameter is DashboardTabViewModel currentTab)
 			{
@@ -3358,65 +3358,65 @@ public sealed class DashboardViewModel : ObservableObject
 		}
 		switch (action)
 		{
-			case DashboardInputAction.PreviousTab:
-				if (IsDetailsOpen)
-				{
-					MoveGameDetailsTab(-1);
-				}
-				else
-				{
-					MoveTab(-1);
-				}
-				break;
-			case DashboardInputAction.NextTab:
-				if (IsDetailsOpen)
-				{
-					MoveGameDetailsTab(1);
-				}
-				else
-				{
-					MoveTab(1);
-				}
-				break;
-			case DashboardInputAction.Back:
-				GoBack();
-				break;
-			case DashboardInputAction.Details:
-				if (IsMusicPlayerOpen)
-				{
-					OpenMusicVisualizerFullscreen();
-				}
-				else if (IsMyGamesOpen && !_isLibraryShowingApps)
-				{
-					OpenGameDetails();
-				}
-				else if (!IsMyGamesOpen)
-				{
-					OpenGameDetails();
-				}
-				break;
-			case DashboardInputAction.Search:
-				if (IsDetailsOpen)
-				{
-					SetOpenTrayGameAsync(null);
-				}
-				else if (IsMyGamesOpen)
-				{
-					ToggleFavoriteAsync(null);
-				}
-				else
-				{
-					OpenSearch();
-				}
-				break;
-			case DashboardInputAction.Options:
-				ToggleQuickMenu();
-				break;
-			default:
-				PlayFocusSound();
-				break;
-			case DashboardInputAction.Activate:
-				break;
+		case DashboardInputAction.PreviousTab:
+			if (IsDetailsOpen)
+			{
+				MoveGameDetailsTab(-1);
+			}
+			else
+			{
+				MoveTab(-1);
+			}
+			break;
+		case DashboardInputAction.NextTab:
+			if (IsDetailsOpen)
+			{
+				MoveGameDetailsTab(1);
+			}
+			else
+			{
+				MoveTab(1);
+			}
+			break;
+		case DashboardInputAction.Back:
+			GoBack();
+			break;
+		case DashboardInputAction.Details:
+			if (IsMusicPlayerOpen)
+			{
+				OpenMusicVisualizerFullscreen();
+			}
+			else if (IsMyGamesOpen && !_isLibraryShowingApps)
+			{
+				OpenGameDetails();
+			}
+			else if (!IsMyGamesOpen)
+			{
+				OpenGameDetails();
+			}
+			break;
+		case DashboardInputAction.Search:
+			if (IsDetailsOpen)
+			{
+				SetOpenTrayGameAsync(null);
+			}
+			else if (IsMyGamesOpen)
+			{
+				ToggleFavoriteAsync(null);
+			}
+			else
+			{
+				OpenSearch();
+			}
+			break;
+		case DashboardInputAction.Options:
+			ToggleQuickMenu();
+			break;
+		default:
+			PlayFocusSound();
+			break;
+		case DashboardInputAction.Activate:
+			break;
 		}
 	}
 
@@ -3608,7 +3608,7 @@ public sealed class DashboardViewModel : ObservableObject
 	}
 
 	private bool _isBladesTraySelected;
-	public bool IsBladesTraySelected { get => _isBladesTraySelected; private set => SetProperty(ref _isBladesTraySelected, value); }
+	public bool IsBladesTraySelected { get => _isBladesTraySelected; private set => SetProperty(ref _isBladesTraySelected,value); }
 
 	public bool MoveBladesMenuSelection(int delta)
 	{
@@ -3621,12 +3621,12 @@ public sealed class DashboardViewModel : ObservableObject
 		int currentIndex = ActiveBladesMenuIndex;
 		if (IsBladesTraySelected)
 		{
-			if (delta < 0) { IsBladesTraySelected = false; NotifyActiveBladesMenuChanged(); PlayFocusSound(); }
+			if (delta < 0) { IsBladesTraySelected=false; NotifyActiveBladesMenuChanged(); PlayFocusSound(); }
 			return true;
 		}
-		if (!IsBladesSubmenuOpen && IsActiveBladesOpenTrayVisible && delta > 0 && currentIndex == bladesMenuItems.Count - 1)
+		if (!IsBladesSubmenuOpen && IsActiveBladesOpenTrayVisible && delta > 0 && currentIndex == bladesMenuItems.Count-1)
 		{
-			IsBladesTraySelected = true;
+			IsBladesTraySelected=true;
 			NotifyActiveBladesMenuChanged();
 			PlayFocusSound();
 			return true;
@@ -3652,7 +3652,7 @@ public sealed class DashboardViewModel : ObservableObject
 	public void ActivateBladesTray()
 	{
 		if (TrayGame != null) LaunchDashboardTile("home.open-tray");
-		else StatusMessage = "No disc in tray";
+		else StatusMessage="No disc in tray";
 	}
 
 	public void ActivateSelectedBladesMenuItem()
@@ -3683,38 +3683,38 @@ public sealed class DashboardViewModel : ObservableObject
 		}
 		switch (action)
 		{
-			case DashboardInputAction.MoveUp:
-				return MoveBladesMenuSelection(-1);
-			case DashboardInputAction.MoveDown:
-				return MoveBladesMenuSelection(1);
-			case DashboardInputAction.MoveLeft:
-			case DashboardInputAction.PreviousTab:
-				if (IsBladesSubmenuOpen)
-				{
-					CloseBladesSubmenu();
-					return true;
-				}
-				return MoveBladesBladeSelection(-1);
-			case DashboardInputAction.MoveRight:
-			case DashboardInputAction.NextTab:
-				if (IsBladesSubmenuOpen)
-				{
-					ActivateSelectedBladesMenuItem();
-					return true;
-				}
-				return MoveBladesBladeSelection(1);
-			case DashboardInputAction.Activate:
+		case DashboardInputAction.MoveUp:
+			return MoveBladesMenuSelection(-1);
+		case DashboardInputAction.MoveDown:
+			return MoveBladesMenuSelection(1);
+		case DashboardInputAction.MoveLeft:
+		case DashboardInputAction.PreviousTab:
+			if (IsBladesSubmenuOpen)
+			{
+				CloseBladesSubmenu();
+				return true;
+			}
+			return MoveBladesBladeSelection(-1);
+		case DashboardInputAction.MoveRight:
+		case DashboardInputAction.NextTab:
+			if (IsBladesSubmenuOpen)
+			{
 				ActivateSelectedBladesMenuItem();
 				return true;
-			case DashboardInputAction.Back:
-				if (IsBladesSubmenuOpen)
-				{
-					CloseBladesSubmenu();
-					return true;
-				}
-				return false;
-			default:
-				return false;
+			}
+			return MoveBladesBladeSelection(1);
+		case DashboardInputAction.Activate:
+			ActivateSelectedBladesMenuItem();
+			return true;
+		case DashboardInputAction.Back:
+			if (IsBladesSubmenuOpen)
+			{
+				CloseBladesSubmenu();
+				return true;
+			}
+			return false;
+		default:
+			return false;
 		}
 	}
 
@@ -3722,33 +3722,33 @@ public sealed class DashboardViewModel : ObservableObject
 	{
 		switch (action)
 		{
-			case DashboardInputAction.MoveUp:
-				return MoveBladesMenuSelection(-1);
-			case DashboardInputAction.MoveDown:
-				return MoveBladesMenuSelection(1);
-			case DashboardInputAction.MoveLeft:
-			case DashboardInputAction.PreviousTab:
-				return MoveBladesGameLibraryCategory(-1);
-			case DashboardInputAction.MoveRight:
-			case DashboardInputAction.NextTab:
-				return MoveBladesGameLibraryCategory(1);
-			case DashboardInputAction.Activate:
-				ActivateSelectedBladesMenuItem();
-				return true;
-			case DashboardInputAction.Details:
-				GameCardViewModel? game = FindGameById(ActiveBladesSelectedItem?.Key?.Replace("BladesLaunchGame:", string.Empty, StringComparison.OrdinalIgnoreCase).Replace("BladesGameDetails:", string.Empty, StringComparison.OrdinalIgnoreCase) ?? string.Empty);
-				if (game != null)
-				{
-					SelectedGame = game;
-					OpenGameDetails();
-					_audioService.Play("select");
-				}
-				return true;
-			case DashboardInputAction.Back:
-				CloseBladesSubmenu();
-				return true;
-			default:
-				return false;
+		case DashboardInputAction.MoveUp:
+			return MoveBladesMenuSelection(-1);
+		case DashboardInputAction.MoveDown:
+			return MoveBladesMenuSelection(1);
+		case DashboardInputAction.MoveLeft:
+		case DashboardInputAction.PreviousTab:
+			return MoveBladesGameLibraryCategory(-1);
+		case DashboardInputAction.MoveRight:
+		case DashboardInputAction.NextTab:
+			return MoveBladesGameLibraryCategory(1);
+		case DashboardInputAction.Activate:
+			ActivateSelectedBladesMenuItem();
+			return true;
+		case DashboardInputAction.Details:
+			GameCardViewModel? game = FindGameById(ActiveBladesSelectedItem?.Key?.Replace("BladesLaunchGame:", string.Empty, StringComparison.OrdinalIgnoreCase).Replace("BladesGameDetails:", string.Empty, StringComparison.OrdinalIgnoreCase) ?? string.Empty);
+			if (game != null)
+			{
+				SelectedGame = game;
+				OpenGameDetails();
+				_audioService.Play("select");
+			}
+			return true;
+		case DashboardInputAction.Back:
+			CloseBladesSubmenu();
+			return true;
+		default:
+			return false;
 		}
 	}
 
@@ -3781,51 +3781,51 @@ public sealed class DashboardViewModel : ObservableObject
 		const int achievementColumns = 6;
 		switch (action)
 		{
-			case DashboardInputAction.MoveUp:
-				return MoveBladesAchievementSelection(IsBladesAchievementListFocused ? -achievementColumns : -1);
-			case DashboardInputAction.MoveDown:
-				return MoveBladesAchievementSelection(IsBladesAchievementListFocused ? achievementColumns : 1);
-			case DashboardInputAction.MoveLeft:
-			case DashboardInputAction.PreviousTab:
-				if (IsBladesAchievementListFocused)
+		case DashboardInputAction.MoveUp:
+			return MoveBladesAchievementSelection(IsBladesAchievementListFocused ? -achievementColumns : -1);
+		case DashboardInputAction.MoveDown:
+			return MoveBladesAchievementSelection(IsBladesAchievementListFocused ? achievementColumns : 1);
+		case DashboardInputAction.MoveLeft:
+		case DashboardInputAction.PreviousTab:
+			if (IsBladesAchievementListFocused)
+			{
+				if (action == DashboardInputAction.MoveLeft && _selectedBladesAchievementIndex % achievementColumns != 0)
 				{
-					if (action == DashboardInputAction.MoveLeft && _selectedBladesAchievementIndex % achievementColumns != 0)
-					{
-						return MoveBladesAchievementSelection(-1);
-					}
-					SetBladesAchievementPaneFocus(false);
+					return MoveBladesAchievementSelection(-1);
 				}
+				SetBladesAchievementPaneFocus(false);
+			}
+			return true;
+		case DashboardInputAction.MoveRight:
+		case DashboardInputAction.NextTab:
+			if (!IsBladesAchievementListFocused && BladesAchievementItems.Count > 0)
+			{
+				SetBladesAchievementPaneFocus(true);
 				return true;
-			case DashboardInputAction.MoveRight:
-			case DashboardInputAction.NextTab:
-				if (!IsBladesAchievementListFocused && BladesAchievementItems.Count > 0)
-				{
-					SetBladesAchievementPaneFocus(true);
-					return true;
-				}
-				if (IsBladesAchievementListFocused && action == DashboardInputAction.MoveRight)
-				{
-					return MoveBladesAchievementSelection(1);
-				}
-				return true;
-			case DashboardInputAction.Activate:
-				OpenSelectedBladesAchievement();
-				return true;
-			case DashboardInputAction.Details:
-				string detailsGameId = IsBladesAchievementListFocused ? (SelectedBladesAchievementItem?.GameId ?? string.Empty) : (SelectedBladesAchievementGame?.GameId ?? string.Empty);
-				GameCardViewModel? game = FindGameById(detailsGameId);
-				if (game != null)
-				{
-					SelectedGame = game;
-					OpenGameDetails();
-					_audioService.Play("select");
-				}
-				return true;
-			case DashboardInputAction.Back:
-				CloseBladesSubmenu();
-				return true;
-			default:
-				return false;
+			}
+			if (IsBladesAchievementListFocused && action == DashboardInputAction.MoveRight)
+			{
+				return MoveBladesAchievementSelection(1);
+			}
+			return true;
+		case DashboardInputAction.Activate:
+			OpenSelectedBladesAchievement();
+			return true;
+		case DashboardInputAction.Details:
+			string detailsGameId = IsBladesAchievementListFocused ? (SelectedBladesAchievementItem?.GameId ?? string.Empty) : (SelectedBladesAchievementGame?.GameId ?? string.Empty);
+			GameCardViewModel? game = FindGameById(detailsGameId);
+			if (game != null)
+			{
+				SelectedGame = game;
+				OpenGameDetails();
+				_audioService.Play("select");
+			}
+			return true;
+		case DashboardInputAction.Back:
+			CloseBladesSubmenu();
+			return true;
+		default:
+			return false;
 		}
 	}
 
@@ -3966,7 +3966,7 @@ public sealed class DashboardViewModel : ObservableObject
 
 	private void OpenBladesSubmenuCore(string key)
 	{
-		IsBladesTraySelected = false;
+		IsBladesTraySelected=false;
 		_bladesSubmenuKey = key;
 		_selectedBladesSubmenuIndex = string.Equals(key, "GamesLibraryRoot", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 		if (string.Equals(key, "Achievements", StringComparison.OrdinalIgnoreCase))
@@ -4312,26 +4312,26 @@ public sealed class DashboardViewModel : ObservableObject
 		IEnumerable<GameCardViewModel> games = Games;
 		switch (_selectedBladesGameLibraryCategoryIndex)
 		{
-			case 0:
-				return games
-					.Where(game => !IsAppEntry(game.Game) && game.Game.LastPlayed.HasValue)
-					.OrderByDescending(game => game.Game.LastPlayed ?? DateTimeOffset.MinValue);
-			case 2:
-				return games
-					.Where(game => IsAppEntry(game.Game) && !IsBuiltInYouTubeEntry(game.Game))
-					.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
-			case 3:
-				return games
-					.Where(game => !IsAppEntry(game.Game) && string.Equals(game.Game.LaunchType, "Steam", StringComparison.OrdinalIgnoreCase))
-					.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
-			case 4:
-				return games
-					.Where(game => !IsAppEntry(game.Game) && !string.Equals(game.Game.LaunchType, "Steam", StringComparison.OrdinalIgnoreCase))
-					.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
-			default:
-				return games
-					.Where(game => !IsAppEntry(game.Game))
-					.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
+		case 0:
+			return games
+				.Where(game => !IsAppEntry(game.Game) && game.Game.LastPlayed.HasValue)
+				.OrderByDescending(game => game.Game.LastPlayed ?? DateTimeOffset.MinValue);
+		case 2:
+			return games
+				.Where(game => IsAppEntry(game.Game) && !IsBuiltInYouTubeEntry(game.Game))
+				.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
+		case 3:
+			return games
+				.Where(game => !IsAppEntry(game.Game) && string.Equals(game.Game.LaunchType, "Steam", StringComparison.OrdinalIgnoreCase))
+				.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
+		case 4:
+			return games
+				.Where(game => !IsAppEntry(game.Game) && !string.Equals(game.Game.LaunchType, "Steam", StringComparison.OrdinalIgnoreCase))
+				.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
+		default:
+			return games
+				.Where(game => !IsAppEntry(game.Game))
+				.OrderBy(game => game.Title, StringComparer.CurrentCultureIgnoreCase);
 		}
 	}
 
@@ -4651,123 +4651,123 @@ public sealed class DashboardViewModel : ObservableObject
 		}
 		switch (key)
 		{
-			case "Search Bing":
-			case "Recent Searches":
-				OpenSearch();
-				break;
-			case "Internet Explorer":
-				OpenDefaultBrowser();
-				break;
-			case "My Pins":
-				OpenBladesSubmenu("Pins");
-				break;
-			case "Recent":
-				OpenBladesSubmenu("PlayedGames");
-				break;
-			case "Games Library":
-			case "My Games":
-				OpenBladesSubmenu("GamesLibraryRoot");
-				break;
-			case "Game Details":
-			case "Played Games":
-				OpenBladesSubmenu("PlayedGames");
-				break;
-			case "Achievements":
-				OpenBladesSubmenu("Achievements");
-				break;
-			case "Profile":
-				OpenBladesSubmenu("Profile");
-				break;
-			case "Friends":
-				RequestFriendsOverlay();
-				break;
-			case "Party":
-			case "Chat and IM":
-				RequestPartyOverlay();
-				break;
-			case "Inside Xbox":
-				OpenBladesSubmenu("InsideXbox");
-				break;
-			case "Video Player":
-			case "Movies & TV":
-				OpenBladesSubmenu("VideoStore");
-				break;
-			case "Windows Media Center":
-				OpenWindowsMediaPlayerLegacy();
-				break;
-			case "Game Marketplace":
-			case "Game Store":
-				OpenBladesSubmenu("GameStore");
-				break;
-			case "Music Player":
-				OpenMusicNowPlaying(transparent: false);
-				break;
-			case "Select Music":
-			case "Music":
-				BladesMusicRequested?.Invoke(this, EventArgs.Empty);
-				break;
-			case "Hard Drive":
-				OpenBladesSubmenu("HardDrive");
-				break;
-			case "Spotify":
-				OpenBladesSubmenu("MusicSources");
-				break;
-			case "My Apps":
-			case "Browse Apps":
-				OpenBladesSubmenu("Apps");
-				break;
-			case "YouTube":
-				OpenYouTube();
-				break;
-			case "Dashboard Customization":
-				OpenBladesSubmenu("DashboardCustomization");
-				break;
-			case "Console Settings":
-				OpenLauncherSettings();
-				break;
-			case "Games Setup":
-				OpenBladesSubmenu("GamesSetup");
-				break;
-			case "Audio":
-				OpenBladesSubmenu("Audio");
-				break;
-			case "Data Control":
-				OpenBladesSubmenu("DataControl");
-				break;
-			case "BladesOpenProfileEditor":
-				OpenProfileEditor();
-				break;
-			case "BladesOpenFriends":
-				RequestFriendsOverlay();
-				break;
-			case "BladesOpenParty":
-				RequestPartyOverlay();
-				break;
-			case "BladesOpenHardDrive":
-				OpenMusicPlayer(transparent: false);
-				OpenHardDriveBrowser();
-				break;
-			case "BladesOpenSpotify":
-				OpenMusicPlayer(transparent: false);
-				OpenSpotifyBrowser();
-				break;
-			case "BladesOpenSettings":
-				OpenLauncherSettings();
-				break;
-			case "BladesOpenDashboardCustomization":
-				OpenDashboardCustomizer();
-				break;
-			case "BladesOpenGamesSetup":
-			case "BladesOpenAudioSettings":
-			case "BladesOpenDataControl":
-				OpenLauncherSettings();
-				break;
-			default:
-				if (string.Equals(key, OpenTrayTitle, StringComparison.OrdinalIgnoreCase))
-				{
-					_ = SetOpenTrayGameAsync(null);
-				}
-				break;
+		case "Search Bing":
+		case "Recent Searches":
+			OpenSearch();
+			break;
+		case "Internet Explorer":
+			OpenDefaultBrowser();
+			break;
+		case "My Pins":
+			OpenBladesSubmenu("Pins");
+			break;
+		case "Recent":
+			OpenBladesSubmenu("PlayedGames");
+			break;
+		case "Games Library":
+		case "My Games":
+			OpenBladesSubmenu("GamesLibraryRoot");
+			break;
+		case "Game Details":
+		case "Played Games":
+			OpenBladesSubmenu("PlayedGames");
+			break;
+		case "Achievements":
+			OpenBladesSubmenu("Achievements");
+			break;
+		case "Profile":
+			OpenBladesSubmenu("Profile");
+			break;
+		case "Friends":
+			RequestFriendsOverlay();
+			break;
+		case "Party":
+		case "Chat and IM":
+			RequestPartyOverlay();
+			break;
+		case "Inside Xbox":
+			OpenBladesSubmenu("InsideXbox");
+			break;
+		case "Video Player":
+		case "Movies & TV":
+			OpenBladesSubmenu("VideoStore");
+			break;
+		case "Windows Media Center":
+			OpenWindowsMediaPlayerLegacy();
+			break;
+		case "Game Marketplace":
+		case "Game Store":
+			OpenBladesSubmenu("GameStore");
+			break;
+		case "Music Player":
+			OpenMusicNowPlaying(transparent: false);
+			break;
+		case "Select Music":
+		case "Music":
+			BladesMusicRequested?.Invoke(this, EventArgs.Empty);
+			break;
+		case "Hard Drive":
+			OpenBladesSubmenu("HardDrive");
+			break;
+		case "Spotify":
+			OpenBladesSubmenu("MusicSources");
+			break;
+		case "My Apps":
+		case "Browse Apps":
+			OpenBladesSubmenu("Apps");
+			break;
+		case "YouTube":
+			OpenYouTube();
+			break;
+		case "Dashboard Customization":
+			OpenBladesSubmenu("DashboardCustomization");
+			break;
+		case "Console Settings":
+			OpenLauncherSettings();
+			break;
+		case "Games Setup":
+			OpenBladesSubmenu("GamesSetup");
+			break;
+		case "Audio":
+			OpenBladesSubmenu("Audio");
+			break;
+		case "Data Control":
+			OpenBladesSubmenu("DataControl");
+			break;
+		case "BladesOpenProfileEditor":
+			OpenProfileEditor();
+			break;
+		case "BladesOpenFriends":
+			RequestFriendsOverlay();
+			break;
+		case "BladesOpenParty":
+			RequestPartyOverlay();
+			break;
+		case "BladesOpenHardDrive":
+			OpenMusicPlayer(transparent: false);
+			OpenHardDriveBrowser();
+			break;
+		case "BladesOpenSpotify":
+			OpenMusicPlayer(transparent: false);
+			OpenSpotifyBrowser();
+			break;
+		case "BladesOpenSettings":
+			OpenLauncherSettings();
+			break;
+		case "BladesOpenDashboardCustomization":
+			OpenDashboardCustomizer();
+			break;
+		case "BladesOpenGamesSetup":
+		case "BladesOpenAudioSettings":
+		case "BladesOpenDataControl":
+			OpenLauncherSettings();
+			break;
+		default:
+			if (string.Equals(key, OpenTrayTitle, StringComparison.OrdinalIgnoreCase))
+			{
+				_ = SetOpenTrayGameAsync(null);
+			}
+			break;
 		}
 	}
 
@@ -8245,20 +8245,20 @@ public sealed class DashboardViewModel : ObservableObject
 	{
 		switch (key)
 		{
-			case "home.open-tray":
-			case "home.pins":
-			case "home.recent":
-			case "video.apps":
-			case "video.marketplace":
-			case "games.mygames":
-			case "games.marketplace":
-			case "music.player":
-			case "music.marketplace":
-			case "apps.myapps":
-			case "apps.browse":
-				return false;
-			default:
-				return true;
+		case "home.open-tray":
+		case "home.pins":
+		case "home.recent":
+		case "video.apps":
+		case "video.marketplace":
+		case "games.mygames":
+		case "games.marketplace":
+		case "music.player":
+		case "music.marketplace":
+		case "apps.myapps":
+		case "apps.browse":
+			return false;
+		default:
+			return true;
 		}
 	}
 
@@ -8270,31 +8270,31 @@ public sealed class DashboardViewModel : ObservableObject
 		}
 		switch (key)
 		{
-			case "home.open-tray":
-				_ = LaunchGameAsync(TrayGame);
-				break;
-			case "home.pins":
-				OpenMyPins();
-				break;
-			case "home.recent":
-				OpenGameDetails();
-				break;
-			case "home.youtube":
-			case "apps.youtube":
-				OpenYouTube();
-				break;
-			case "games.mygames":
-				OpenMyGames();
-				break;
-			case "apps.myapps":
-				OpenMyApps();
-				break;
-			case "music.player":
-				OpenMusicPlayer();
-				break;
-			case "music.search":
-				OpenSearch();
-				break;
+		case "home.open-tray":
+			_ = LaunchGameAsync(TrayGame);
+			break;
+		case "home.pins":
+			OpenMyPins();
+			break;
+		case "home.recent":
+			OpenGameDetails();
+			break;
+		case "home.youtube":
+		case "apps.youtube":
+			OpenYouTube();
+			break;
+		case "games.mygames":
+			OpenMyGames();
+			break;
+		case "apps.myapps":
+			OpenMyApps();
+			break;
+		case "music.player":
+			OpenMusicPlayer();
+			break;
+		case "music.search":
+			OpenSearch();
+			break;
 		}
 	}
 
@@ -8455,9 +8455,9 @@ public sealed class DashboardViewModel : ObservableObject
 		Settings.DashboardTileColor = "#FF028D02";
 		ApplyDashboardAccentResources(Settings.DashboardTileColor);
 		ApplyDashboardTileColorToSliders(Settings.DashboardTileColor);
-		OnPropertyChanged("DashboardTileBrush");
-		OnPropertyChanged("DashboardTileDarkBrush");
-		OnPropertyChanged("DashboardTileColorPreviewBrush");
+				OnPropertyChanged("DashboardTileBrush");
+				OnPropertyChanged("DashboardTileDarkBrush");
+				OnPropertyChanged("DashboardTileColorPreviewBrush");
 		await SaveDashboardCustomizationAsync();
 		StatusMessage = "Dashboard tile color reset";
 	}
@@ -8467,21 +8467,21 @@ public sealed class DashboardViewModel : ObservableObject
 		bool flag;
 		switch (e.PropertyName)
 		{
-			case "Zoom":
-			case "OffsetX":
-			case "OffsetY":
-			case "ImagePath":
-			case "TitleOverride":
-			case "SecondaryTitleOverride":
-			case "Title":
-			case "SecondaryTitle":
-			case "LaunchExecutablePath":
-			case "LaunchWebAddress":
-				flag = true;
-				break;
-			default:
-				flag = false;
-				break;
+		case "Zoom":
+		case "OffsetX":
+		case "OffsetY":
+		case "ImagePath":
+		case "TitleOverride":
+		case "SecondaryTitleOverride":
+		case "Title":
+		case "SecondaryTitle":
+		case "LaunchExecutablePath":
+		case "LaunchWebAddress":
+			flag = true;
+			break;
+		default:
+			flag = false;
+			break;
 		}
 		if (flag)
 		{
@@ -8709,18 +8709,18 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			switch (sectionKey)
 			{
-				case "home":
-					ThemeHomePreviewPath = text;
-					break;
-				case "games":
-					ThemeGamesPreviewPath = text;
-					break;
-				case "settings":
-					ThemeSettingsPreviewPath = text;
-					break;
-				case "apps":
-					ThemeAppsPreviewPath = text;
-					break;
+			case "home":
+				ThemeHomePreviewPath = text;
+				break;
+			case "games":
+				ThemeGamesPreviewPath = text;
+				break;
+			case "settings":
+				ThemeSettingsPreviewPath = text;
+				break;
+			case "apps":
+				ThemeAppsPreviewPath = text;
+				break;
 			}
 			await Task.CompletedTask;
 			StatusMessage = "Theme preview updated";
@@ -8783,15 +8783,15 @@ public sealed class DashboardViewModel : ObservableObject
 		}
 		return CurrentTab?.Key switch
 		{
-			"bing" => "home",
-			"home" => "home",
-			"social" => "home",
-			"video" => "home",
-			"games" => "home",
-			"music" => "home",
-			"apps" => "home",
-			"settings" => "home",
-			_ => "home",
+			"bing" => "home", 
+			"home" => "home", 
+			"social" => "home", 
+			"video" => "home", 
+			"games" => "home", 
+			"music" => "home", 
+			"apps" => "home", 
+			"settings" => "home", 
+			_ => "home", 
 		};
 	}
 
@@ -8856,14 +8856,14 @@ public sealed class DashboardViewModel : ObservableObject
 		bool flag;
 		switch (mode)
 		{
-			case "Cover":
-			case "Fill":
-			case "Fit":
-				flag = true;
-				break;
-			default:
-				flag = false;
-				break;
+		case "Cover":
+		case "Fill":
+		case "Fit":
+			flag = true;
+			break;
+		default:
+			flag = false;
+			break;
 		}
 		if (!flag)
 		{

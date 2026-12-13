@@ -1710,7 +1710,7 @@ public partial class MainWindow : Window
 			_viewModel.ShowDashboardToast("YouTube", "Could not open");
 		}
 	}
-	
+
 	private async Task EnsureYouTubeTvBrowserAsync()
 	{
 		try

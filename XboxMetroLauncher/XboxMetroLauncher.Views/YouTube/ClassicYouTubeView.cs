@@ -34,11 +34,11 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
         InitializeComponent();
 
         if (File.Exists(Path.Combine(AppContext.BaseDirectory,
-        "Assets", "YouTube", "Local", "Fonts", "SegoeXbox-Light.ttf")))
+            "Assets", "YouTube", "Local", "Fonts", "SegoeXbox-Light.ttf")))
         {
             FontFamily = new System.Windows.Media.FontFamily(
-            new Uri(AppContext.BaseDirectory),
-            "./Assets/YouTube/Local/Fonts/#Segoe Xbox Light, Segoe UI");
+                new Uri(AppContext.BaseDirectory),
+                "./Assets/YouTube/Local/Fonts/#Segoe Xbox Light, Segoe UI");
         }
         _service = service;
         _audio = audio;
@@ -48,12 +48,12 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
     private void Artwork_OnLoaded(object sender, RoutedEventArgs e)
     {
         if (sender is not Image image ||
-        image.Source != null ||
-        image.Tag is not string relativePath)
+            image.Source != null ||
+            image.Tag is not string relativePath)
             return;
 
         string path = Path.Combine(
-        AppContext.BaseDirectory, "Assets", "YouTube", relativePath);
+            AppContext.BaseDirectory, "Assets", "YouTube", relativePath);
 
         if (!File.Exists(path))
             return;
@@ -72,8 +72,8 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
             image.Source = bitmap;
         }
         catch (Exception exception) when (
-        exception is IOException or FormatException or
-        NotSupportedException or UnauthorizedAccessException)
+            exception is IOException or FormatException or
+            NotSupportedException or UnauthorizedAccessException)
         {
             App.LogException(exception, nameof(Artwork_OnLoaded));
         }
@@ -145,24 +145,24 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
             if (_activeCategory?.VideoIds is { } ids)
             {
                 result = new YouTubeSearchResult(
-                await _service.GetVideosAsync(ids, _lifetime.Token), null);
+                    await _service.GetVideosAsync(ids, _lifetime.Token), null);
             }
             else
             {
                 result = await _service.SearchAsync(
-                query, pageToken,
-                categoryId: _activeCategory?.CategoryId,
-                order: _activeCategory?.Order,
-                channelId: _activeCategory?.ChannelId,
-                cancellationToken: _lifetime.Token);
+                    query, pageToken,
+                    categoryId: _activeCategory?.CategoryId,
+                    order: _activeCategory?.Order,
+                    channelId: _activeCategory?.ChannelId,
+                    cancellationToken: _lifetime.Token);
             }
 
             if (_disposed)
                 return;
 
             var existingIds = VideoList.Items.Cast<YouTubeVideo>()
-                    .Select(video => video.Id)
-                    .ToHashSet(StringComparer.Ordinal);
+                .Select(video => video.Id)
+                .ToHashSet(StringComparer.Ordinal);
 
             foreach (YouTubeVideo video in result.Videos)
             {
@@ -312,7 +312,7 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
     private void VideoList_OnMouseUp(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
-        ItemsControl.ContainerFromElement(VideoList, source) is ListBoxItem item)
+            ItemsControl.ContainerFromElement(VideoList, source) is ListBoxItem item)
         {
             VideoList.SelectedItem = item.Content;
             ActivateVideo();
@@ -332,8 +332,8 @@ public partial class ClassicYouTubeView : UserControl, IDisposable
     private void UpdatePosition()
     {
         PositionText.Text = VideoList.SelectedIndex < 0
-        ? string.Empty
-        : $"{VideoList.SelectedIndex + 1} of {VideoList.Items.Count}";
+            ? string.Empty
+            : $"{VideoList.SelectedIndex + 1} of {VideoList.Items.Count}";
     }
 
     private static string GetLoadError(Exception exception, string fallback)

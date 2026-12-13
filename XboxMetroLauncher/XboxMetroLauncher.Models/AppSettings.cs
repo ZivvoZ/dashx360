@@ -474,6 +474,6 @@ public sealed class AppSettings : ObservableObject
 	{
 		get => _youtubeApiKey;
 		set => SetProperty(ref _youtubeApiKey,
-		value?.Trim() ?? string.Empty, nameof(YouTubeApiKey));
+			value?.Trim() ?? string.Empty, nameof(YouTubeApiKey));
 	}
 }

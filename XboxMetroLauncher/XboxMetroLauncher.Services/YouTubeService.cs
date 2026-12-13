@@ -201,66 +201,83 @@ internal sealed class YouTubeService
     }
 
     internal async Task<IReadOnlyList<YouTubeChannel>> GetChannelsAsync(
-        IReadOnlyList<string> usernames,
+        IReadOnlyList<string> ids,
         CancellationToken cancellationToken = default)
     {
-        YouTubeChannel?[] channels = await Task.WhenAll(
-            usernames.Select(username => GetChannelAsync(username, cancellationToken)))
-            .ConfigureAwait(false);
+        string[] channelIds = ids.Distinct(StringComparer.Ordinal).ToArray();
 
-        return channels.OfType<YouTubeChannel>()
-            .DistinctBy(channel => channel.Id)
+        if (channelIds.Length == 0)
+            return Array.Empty<YouTubeChannel>();
+
+        var channels = new Dictionary<string, YouTubeChannel>(
+            StringComparer.Ordinal);
+
+        foreach (string[] batch in channelIds.Chunk(50))
+        {
+            try
+            {
+                using JsonDocument response = await GetAsync(
+                    "channels?part=snippet,statistics,status&maxResults=50&id=" +
+                    Uri.EscapeDataString(string.Join(",", batch)),
+                    cancellationToken).ConfigureAwait(false);
+
+                foreach (JsonElement item in response.RootElement
+                    .GetProperty("items").EnumerateArray())
+                {
+                    JsonElement snippet = item.GetProperty("snippet");
+                    JsonElement status = item.GetProperty("status");
+
+                    if (snippet.GetProperty("publishedAt").GetDateTimeOffset() >= Cutoff ||
+                        status.GetProperty("privacyStatus").GetString() != "public")
+                    {
+                        continue;
+                    }
+
+                    JsonElement statistics = item.GetProperty("statistics");
+                    ulong? subscribers = null;
+
+                    if (!statistics.GetProperty("hiddenSubscriberCount").GetBoolean() &&
+                        statistics.TryGetProperty("subscriberCount", out JsonElement count) &&
+                        ulong.TryParse(count.GetString(), out ulong value))
+                    {
+                        subscribers = value;
+                    }
+
+                    JsonElement thumbnails = snippet.GetProperty("thumbnails");
+                    JsonElement thumbnail = thumbnails.TryGetProperty(
+                        "high", out JsonElement high)
+                        ? high
+                        : thumbnails.GetProperty("default");
+
+                    string id = item.GetProperty("id").GetString()!;
+
+                    channels[id] = new YouTubeChannel(
+                        id,
+                        snippet.GetProperty("title").GetString()!,
+                        thumbnail.GetProperty("url").GetString()!,
+                        subscribers);
+                }
+            }
+            catch (HttpRequestException exception) when (
+                exception.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                if (batch.Length == 1)
+                    continue;
+
+                foreach (string id in batch)
+                {
+                    var available = await GetChannelsAsync(
+                        new[] { id }, cancellationToken).ConfigureAwait(false);
+
+                    foreach (YouTubeChannel channel in available)
+                        channels[channel.Id] = channel;
+                }
+            }
+        }
+
+        return channelIds.Where(channels.ContainsKey)
+            .Select(id => channels[id])
             .ToArray();
-    }
-
-    private async Task<YouTubeChannel?> GetChannelAsync(
-        string username,
-        CancellationToken cancellationToken)
-    {
-        using JsonDocument response = await GetAsync(
-            "channels?part=snippet,statistics,status&forUsername=" +
-            Uri.EscapeDataString(username),
-            cancellationToken).ConfigureAwait(false);
-
-        if (!response.RootElement.TryGetProperty("items", out JsonElement items))
-        {
-            return null;
-        }
-
-        foreach (JsonElement item in items.EnumerateArray())
-        {
-            JsonElement snippet = item.GetProperty("snippet");
-            JsonElement status = item.GetProperty("status");
-
-            if (snippet.GetProperty("publishedAt").GetDateTimeOffset() >= Cutoff ||
-                status.GetProperty("privacyStatus").GetString() != "public")
-            {
-                continue;
-            }
-
-            JsonElement statistics = item.GetProperty("statistics");
-            ulong? subscribers = null;
-
-            if (!statistics.GetProperty("hiddenSubscriberCount").GetBoolean() &&
-                statistics.TryGetProperty("subscriberCount", out JsonElement count) &&
-                ulong.TryParse(count.GetString(), out ulong value))
-            {
-                subscribers = value;
-            }
-
-            JsonElement thumbnails = snippet.GetProperty("thumbnails");
-            JsonElement thumbnail = thumbnails.TryGetProperty("high", out JsonElement high)
-                ? high
-                : thumbnails.GetProperty("default");
-
-            return new YouTubeChannel(
-                item.GetProperty("id").GetString()!,
-                snippet.GetProperty("title").GetString()!,
-                thumbnail.GetProperty("url").GetString()!,
-                subscribers);
-        }
-
-        return null;
     }
 
     private async Task<JsonDocument> GetAsync(

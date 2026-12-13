@@ -10,20 +10,19 @@ namespace XboxMetroLauncher.Views;
 
 public partial class ClassicYouTubeView
 {
-    private static readonly string[] RecommendedChannels =
+    private static readonly string[] RecommendedChannelIds =
     {
-"movieclipsTRAILERS",
-"joblomovienetwork",
-"movieclips",
-"BadLipReading",
-"vice",
-"smosh",
-"TheSyndicateProject",
-"screenjunkies",
-"GrantlandNetwork",
-"ClevverMovies",
-"RoadrunnerRecords"
-};
+        "UCi8e0iOVk1fEOogdfu4YgfA",
+        "UCRX7UEyE8kp35mPrgC2sosA",
+        "UC3gNmTGu-TTbFPpfSs5kNkg",
+        "UC67f2Qf7FYhtoUIF4Sf29cA",
+        "UCn8zNIfYAQNdrFRrr8oibKw",
+        "UCY30JRSgfhYXA6i6xX1erWg",
+        "UC1ieoHqKW-yYgDhLHIcx28w",
+        "UCOpcACMWblDls9Z6GERVi1A",
+        "UCQMbqH7xJu5aTAPQ9y_U7WQ",
+        "UCRRxSTgPUY0q_YToaczc2BQ"
+    };
 
     private VideoCategory[]? _channelTiles;
     private bool _loadingChannels;
@@ -40,21 +39,21 @@ public partial class ClassicYouTubeView
         try
         {
             var channels = await _service.GetChannelsAsync(
-            RecommendedChannels, _lifetime.Token);
+                RecommendedChannelIds, _lifetime.Token);
 
             if (_disposed)
                 return;
 
             _channelTiles = channels.Select(channel => new VideoCategory(
-            channel.Title,
-            null,
-            Query: string.Empty,
-            Order: "date",
-            ThumbnailUrl: channel.ThumbnailUrl,
-            ChannelId: channel.Id,
-            Subtitle: channel.SubscriberCount is ulong count
-            ? $"{count:N0} subscribers"
-            : null)).ToArray();
+                channel.Title,
+                null,
+                Query: string.Empty,
+                Order: "date",
+                ThumbnailUrl: channel.ThumbnailUrl,
+                ChannelId: channel.Id,
+                Subtitle: channel.SubscriberCount is ulong count
+                    ? $"{count:N0} subscribers"
+                    : null)).ToArray();
 
             if (HomeTabs.SelectedIndex == 2)
                 ShowChannelTiles();
@@ -90,9 +89,9 @@ public partial class ClassicYouTubeView
         }
 
         CategoryList.ItemsSource = _channelTiles.Take(7)
-        .Append(new VideoCategory("view all", null,
-        Subtitle: $"{_channelTiles.Length} total"))
-        .ToArray();
+            .Append(new VideoCategory("view all", null,
+                Subtitle: $"{_channelTiles.Length} total"))
+            .ToArray();
 
         CategoryList.SelectedIndex = 0;
         HomeMessage.Visibility = Visibility.Collapsed;
@@ -104,8 +103,8 @@ public partial class ClassicYouTubeView
             _showingVideoCategories = videoCategories.Value;
 
         VideoCategory[]? items = _showingVideoCategories
-        ? _categories.Where(category => category.Title != "view all").ToArray()
-        : _channelTiles;
+            ? _categories.Where(category => category.Title != "view all").ToArray()
+            : _channelTiles;
 
         if (items == null || items.Length == 0)
             return;
@@ -115,8 +114,8 @@ public partial class ClassicYouTubeView
         ChannelBrowserCanvas.Visibility = Visibility.Visible;
 
         ChannelBrowserTitle.Text = _showingVideoCategories
-        ? "video categories"
-        : "recommended channels";
+            ? "video categories"
+            : "recommended channels";
 
         if (videoCategories.HasValue || ChannelBrowserList.ItemsSource == null)
         {
@@ -135,8 +134,8 @@ public partial class ClassicYouTubeView
             case DashboardInputAction.MoveRight:
                 int direction = action == DashboardInputAction.MoveLeft ? -1 : 1;
                 ChannelBrowserList.SelectedIndex = Math.Clamp(
-                ChannelBrowserList.SelectedIndex + direction,
-                0, ChannelBrowserList.Items.Count - 1);
+                    ChannelBrowserList.SelectedIndex + direction,
+                    0, ChannelBrowserList.Items.Count - 1);
                 break;
             case DashboardInputAction.Activate:
                 if (ChannelBrowserList.SelectedItem is VideoCategory channel)
@@ -171,8 +170,8 @@ public partial class ClassicYouTubeView
     private void ChannelBrowserList_OnMouseUp(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
-        ItemsControl.ContainerFromElement(ChannelBrowserList, source) is ListBoxItem item &&
-        item.Content is VideoCategory channel)
+            ItemsControl.ContainerFromElement(ChannelBrowserList, source) is ListBoxItem item &&
+            item.Content is VideoCategory channel)
         {
             ChannelBrowserList.SelectedItem = channel;
             _ = OpenCategoryAsync(channel);
