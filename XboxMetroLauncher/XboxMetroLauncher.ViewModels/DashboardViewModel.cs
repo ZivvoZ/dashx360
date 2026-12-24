@@ -8221,6 +8221,10 @@ public sealed class DashboardViewModel : ObservableObject
 		case "games.mygames":
 			OpenMyGames();
 			break;
+		case "games.marketplace":
+			StatusMessage = "Xbox 360 Marketplace purchases ended July 29, 2024.";
+			_audioService.Play("back");
+			break;
 		case "apps.myapps":
 			OpenMyApps();
 			break;
@@ -8229,6 +8233,13 @@ public sealed class DashboardViewModel : ObservableObject
 			break;
 		case "music.search":
 			OpenSearch();
+			break;
+		default:
+			if (!string.IsNullOrWhiteSpace(key))
+			{
+				StatusMessage = "No launch action is configured for this dashboard tile.";
+				_audioService.Play("back");
+			}
 			break;
 		}
 	}
