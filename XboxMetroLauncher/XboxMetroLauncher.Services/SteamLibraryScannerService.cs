@@ -95,6 +95,7 @@ public sealed class SteamLibraryScannerService : ISteamLibraryScannerService
 			{
 				gameMetadata.Title = entry.Name;
 				gameMetadata.Platform = "Steam";
+				gameMetadata.Source = "Steam";
 				gameMetadata.Genre = "Imported";
 				gameMetadata.SteamAppId = entry.AppId;
 				gameMetadata.InstallPath = installPath;
@@ -116,6 +117,7 @@ public sealed class SteamLibraryScannerService : ISteamLibraryScannerService
 				{
 					Title = entry.Name,
 					Platform = "Steam",
+					Source = "Steam",
 					Genre = "Imported",
 					LaunchType = "Steam",
 					SteamAppId = entry.AppId,

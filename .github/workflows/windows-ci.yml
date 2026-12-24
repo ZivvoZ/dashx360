@@ -1,0 +1,36 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore application
+        run: dotnet restore XboxMetroLauncher.csproj
+
+      - name: Build application
+        run: dotnet build XboxMetroLauncher.csproj --configuration Release --no-restore -p:Platform=x64
+
+      - name: Restore tests
+        run: dotnet restore tests/DashX360.Tests/DashX360.Tests.csproj
+
+      - name: Run tests
+        run: dotnet test tests/DashX360.Tests/DashX360.Tests.csproj --configuration Release --no-restore

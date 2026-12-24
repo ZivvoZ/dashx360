@@ -421,6 +421,7 @@ public sealed class ImportExportService : IImportExportService
 
 	private static GameLibrary CloneLibrary(GameLibrary library)
 	{
+		NormalizeLibrary(library);
 		return NormalizeLibrary(new GameLibrary
 		{
 			LibraryPaths = library.LibraryPaths.ToList(),
@@ -428,6 +429,8 @@ public sealed class ImportExportService : IImportExportService
 			{
 				Id = game.Id,
 				Title = game.Title,
+				EntryType = game.EntryType,
+				Source = game.Source,
 				LaunchType = game.LaunchType,
 				ExecutablePath = game.ExecutablePath,
 				SteamAppId = game.SteamAppId,
@@ -447,6 +450,7 @@ public sealed class ImportExportService : IImportExportService
 				Rating = game.Rating,
 				MultiplayerInfo = game.MultiplayerInfo,
 				CoOpInfo = game.CoOpInfo,
+				StoreDescription = game.StoreDescription,
 				ReviewStarRating = game.ReviewStarRating,
 				ReviewCount = game.ReviewCount,
 				Platform = game.Platform,
@@ -473,95 +477,10 @@ public sealed class ImportExportService : IImportExportService
 		{
 			List<GameMetadata> list3 = (gameLibrary.Games = new List<GameMetadata>());
 		}
+		library.Games.RemoveAll(game => game == null);
 		foreach (GameMetadata game in library.Games)
 		{
-			game.Id = (string.IsNullOrWhiteSpace(game.Id) ? Guid.NewGuid().ToString("N") : game.Id);
-			GameMetadata gameMetadata = game;
-			if (gameMetadata.Title == null)
-			{
-				string text = (gameMetadata.Title = string.Empty);
-			}
-			game.LaunchType = (string.IsNullOrWhiteSpace(game.LaunchType) ? "Exe" : game.LaunchType);
-			gameMetadata = game;
-			if (gameMetadata.ExecutablePath == null)
-			{
-				string text = (gameMetadata.ExecutablePath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.SteamAppId == null)
-			{
-				string text = (gameMetadata.SteamAppId = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.InstallPath == null)
-			{
-				string text = (gameMetadata.InstallPath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.LaunchCommand == null)
-			{
-				string text = (gameMetadata.LaunchCommand = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.Arguments == null)
-			{
-				string text = (gameMetadata.Arguments = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.WorkingDirectory == null)
-			{
-				string text = (gameMetadata.WorkingDirectory = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.CoverArtPath == null)
-			{
-				string text = (gameMetadata.CoverArtPath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.HeaderImagePath == null)
-			{
-				string text = (gameMetadata.HeaderImagePath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.StoreScreenshotPath == null)
-			{
-				string text = (gameMetadata.StoreScreenshotPath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.BackgroundArtPath == null)
-			{
-				string text = (gameMetadata.BackgroundArtPath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.LogoImagePath == null)
-			{
-				string text = (gameMetadata.LogoImagePath = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.Genre == null)
-			{
-				string text = (gameMetadata.Genre = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.Rating == null)
-			{
-				string text = (gameMetadata.Rating = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.MultiplayerInfo == null)
-			{
-				string text = (gameMetadata.MultiplayerInfo = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.CoOpInfo == null)
-			{
-				string text = (gameMetadata.CoOpInfo = string.Empty);
-			}
-			gameMetadata = game;
-			if (gameMetadata.Platform == null)
-			{
-				string text = (gameMetadata.Platform = string.Empty);
-			}
+			game.Normalize();
 		}
 		return library;
 	}

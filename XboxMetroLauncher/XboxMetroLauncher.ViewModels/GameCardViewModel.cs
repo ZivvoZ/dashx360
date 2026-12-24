@@ -16,11 +16,16 @@ public sealed class GameCardViewModel : ObservableObject
 	{
 		get
 		{
-			if (!IsSteamGame)
+			if (IsSteamGame)
 			{
-				return "PC - Manual";
+				return "Steam - Imported";
 			}
-			return "Steam - Imported";
+
+			return string.Equals(Game.EffectiveSource, "Folder", StringComparison.OrdinalIgnoreCase)
+				? "PC - Imported"
+				: string.Equals(Game.EffectiveSource, "Manual", StringComparison.OrdinalIgnoreCase)
+					? "PC - Manual"
+					: Game.Platform + " - " + Game.EffectiveSource;
 		}
 	}
 
@@ -48,19 +53,20 @@ public sealed class GameCardViewModel : ObservableObject
 
 	public bool IsFavorite => Game.IsFavorite;
 
-	public bool IsSteamGame => string.Equals(Game.LaunchType, "Steam", StringComparison.OrdinalIgnoreCase);
+	public bool IsSteamGame => Game.IsSteamImported;
 
-	public bool IsManualGame => !IsSteamGame;
+	public bool IsManualGame => string.Equals(Game.EffectiveSource, "Manual", StringComparison.OrdinalIgnoreCase);
 
 	public string DetailsSourceText
 	{
 		get
 		{
-			if (!IsSteamGame)
+			return Game.EffectiveSource switch
 			{
-				return "Manual";
-			}
-			return "Steam Imported";
+				"Steam" => "Steam Imported",
+				"Folder" => "Folder Imported",
+				_ => Game.EffectiveSource
+			};
 		}
 	}
 
@@ -98,7 +104,7 @@ public sealed class GameCardViewModel : ObservableObject
 	{
 		get
 		{
-			if (!string.IsNullOrWhiteSpace(Game.Genre) && !string.Equals(Game.Genre, "Imported", StringComparison.OrdinalIgnoreCase))
+			if (!string.IsNullOrWhiteSpace(Game.Genre))
 			{
 				return Game.Genre;
 			}

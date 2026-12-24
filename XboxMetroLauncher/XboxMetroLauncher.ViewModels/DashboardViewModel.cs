@@ -331,11 +331,11 @@ public sealed class DashboardViewModel : ObservableObject
 
 	public ObservableCollection<string> AudioOutputDeviceOptions { get; } = new ObservableCollection<string> { "Default" };
 
-	public IEnumerable<GameCardViewModel> RecentGames => Games.OrderByDescending((GameCardViewModel game) => game.Game.LastPlayed ?? DateTimeOffset.MinValue).Take(8);
+	public IEnumerable<GameCardViewModel> RecentGames => Games.Where((GameCardViewModel game) => !game.Game.IsApplicationEntry).OrderByDescending((GameCardViewModel game) => game.Game.LastPlayed ?? DateTimeOffset.MinValue).Take(8);
 
-	public IEnumerable<GameCardViewModel> PinnedGames => Games.Where((GameCardViewModel game) => game.Game.IsFavorite).Take(8);
+	public IEnumerable<GameCardViewModel> PinnedGames => Games.Where((GameCardViewModel game) => !game.Game.IsApplicationEntry && game.Game.IsFavorite).Take(8);
 
-	public IEnumerable<GameCardViewModel> ImportedGames => Games.Where((GameCardViewModel game) => string.Equals(game.Game.Genre, "Imported", StringComparison.OrdinalIgnoreCase));
+	public IEnumerable<GameCardViewModel> ImportedGames => Games.Where((GameCardViewModel game) => !string.Equals(game.Game.EffectiveSource, "Manual", StringComparison.OrdinalIgnoreCase));
 
 	public IEnumerable<string> LibraryPaths => _library.LibraryPaths;
 
@@ -2433,7 +2433,7 @@ public sealed class DashboardViewModel : ObservableObject
 			int count = list.Count;
 			if (count == 0)
 			{
-				return "0 of 17";
+				return "0 of 0";
 			}
 			int value = ((SelectedGame == null) ? 1 : Math.Max(1, list.IndexOf(SelectedGame) + 1));
 			return $"{value} of {count}";
@@ -2548,7 +2548,7 @@ public sealed class DashboardViewModel : ObservableObject
 			{
 				if (!_isLibraryShowingPins && !_isLibraryShowingApps)
 				{
-					return "0 of 17";
+					return "0 of 0";
 				}
 				return "0 of 0";
 			}
@@ -3235,72 +3235,7 @@ public sealed class DashboardViewModel : ObservableObject
 		_library = await _libraryService.LoadAsync();
 		foreach (GameMetadata game in _library.Games)
 		{
-			GameMetadata gameMetadata = game;
-			if (gameMetadata.Title == null)
-			{
-				gameMetadata.Title = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.Platform == null)
-			{
-				gameMetadata.Platform = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.Genre == null)
-			{
-				gameMetadata.Genre = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.MultiplayerInfo == null)
-			{
-				gameMetadata.MultiplayerInfo = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.CoOpInfo == null)
-			{
-				gameMetadata.CoOpInfo = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.ExecutablePath == null)
-			{
-				gameMetadata.ExecutablePath = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.Arguments == null)
-			{
-				gameMetadata.Arguments = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.WorkingDirectory == null)
-			{
-				gameMetadata.WorkingDirectory = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.CoverArtPath == null)
-			{
-				gameMetadata.CoverArtPath = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.BackgroundArtPath == null)
-			{
-				gameMetadata.BackgroundArtPath = string.Empty;
-			}
-			game.LaunchType = (string.IsNullOrWhiteSpace(game.LaunchType) ? "Exe" : game.LaunchType);
-			gameMetadata = game;
-			if (gameMetadata.SteamAppId == null)
-			{
-				gameMetadata.SteamAppId = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.InstallPath == null)
-			{
-				gameMetadata.InstallPath = string.Empty;
-			}
-			gameMetadata = game;
-			if (gameMetadata.LaunchCommand == null)
-			{
-				gameMetadata.LaunchCommand = string.Empty;
-			}
+			game.Normalize();
 		}
 		_library.Games = _library.Games.OrderBy<GameMetadata, string>((GameMetadata game) => game.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
 		SyncGamesCollectionFromLibrary();
@@ -4829,7 +4764,7 @@ public sealed class DashboardViewModel : ObservableObject
 	{
 		if (showPins)
 		{
-			return Games.Where((GameCardViewModel game) => game.Game.IsFavorite).ToList();
+			return Games.Where((GameCardViewModel game) => !IsAppEntry(game.Game) && game.Game.IsFavorite).ToList();
 		}
 		if (showApps)
 		{
@@ -7757,7 +7692,8 @@ public sealed class DashboardViewModel : ObservableObject
 		{
 			if (destination == "My Apps")
 			{
-				item.Genre = "App";
+				item.EntryType = "App";
+				item.Genre = string.Empty;
 			}
 			_library.Games.Add(item);
 			Games.Add(new GameCardViewModel(item, _accentBrushes[Games.Count % _accentBrushes.Count]));
@@ -8983,12 +8919,15 @@ public sealed class DashboardViewModel : ObservableObject
 
 	private static bool IsAppEntry(GameMetadata game)
 	{
-		return string.Equals(game.Genre, "App", StringComparison.OrdinalIgnoreCase);
+		return game != null && game.IsApplicationEntry;
 	}
 
 	private static bool IsBuiltInYouTubeEntry(GameMetadata game)
 	{
-		return string.Equals(game.Title, "YouTube", StringComparison.OrdinalIgnoreCase) || game.ExecutablePath.Contains("youtube.com", StringComparison.OrdinalIgnoreCase);
+		return game != null &&
+			(string.Equals(game.Title, "YouTube", StringComparison.OrdinalIgnoreCase) ||
+			 (!string.IsNullOrWhiteSpace(game.ExecutablePath) &&
+			  game.ExecutablePath.Contains("youtube.com", StringComparison.OrdinalIgnoreCase)));
 	}
 
 	private void RefreshSetupDestinationState()
@@ -9132,7 +9071,7 @@ public sealed class DashboardViewModel : ObservableObject
 			}
 			return Games.Where((GameCardViewModel game) => IsAppEntry(game.Game));
 		}
-		return Games.Where((GameCardViewModel game) => game.Game.IsFavorite);
+		return Games.Where((GameCardViewModel game) => !IsAppEntry(game.Game) && game.Game.IsFavorite);
 	}
 
 	private void RefreshVisibleLibraryMenuGames()
